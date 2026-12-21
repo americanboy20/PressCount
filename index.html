@@ -5,12 +5,13 @@
 <title>PressCount • पीस काउंटर</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10191f;color:#f5f8fa;font:16px/1.5 system-ui,sans-serif}main{max-width:740px;margin:auto;padding:18px}header,.row,.between{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.between{justify-content:space-between}header{margin:4px 0 18px}strong{font-size:23px;letter-spacing:-.6px}strong span,output{color:#77ebc0}section{background:#1a2831;border:1px solid #344550;margin:12px 0;padding:18px;border-radius:20px}.hero{background:#b6f4d7;color:#0f322d}.hero small{color:#234e45}small,p,label,summary{color:#bfd0db;font-size:14px}p{margin:10px 0}h2{font-size:18px;margin:0 0 12px}.count{font-size:clamp(44px,10vw,76px);font-weight:750;line-height:1.26;letter-spacing:-2px}b{font-size:22px;font-variant-numeric:tabular-nums}small{display:block}.row>*{flex:1}button,select,input{font:inherit;background:#2b404d;color:white;border:1px solid #405967;border-radius:12px;padding:11px;min-height:46px;cursor:pointer}button{font-weight:600}button:disabled{opacity:.42;cursor:auto}.go{background:#77ebc0;color:#082821;border:0}.row{margin-top:12px}#board{background:#0b131a;position:relative;min-height:112px;border-radius:12px;overflow:hidden;display:grid;place-items:center}video{display:block;width:100%;cursor:crosshair}video:not([src]){height:auto}#roi{position:absolute;border:3px solid #77ebc0;box-shadow:0 0 0 100vmax #0b131a66;pointer-events:none}#msg{color:#ffda93;overflow-wrap:anywhere}input[type=range]{width:100%;accent-color:#77ebc0;padding:0}input[type=number]{width:110px}summary{cursor:pointer}#tag{padding:5px 12px;border-radius:20px;background:#273b46;font-size:14px}button:active{transform:scale(.97)}[hidden]{display:none!important}hr{border:0;border-top:1px solid #173a3533;margin:16px 0}#minus{flex:0 0 72px}#log{white-space:pre-line}
+a{color:#94e8cd;text-underline-offset:4px}footer{padding:14px 0;text-align:center;font-size:14px}#goal{background:#dffbed;color:#10362d;border:1px solid #70bc9d;min-height:36px;padding:5px 8px;width:96px}.hero label{color:#173a35}progress{width:100%;height:12px;accent-color:#14604b}.count{overflow-wrap:anywhere}#lang{font-size:15px}#plus{flex:2;font-size:20px}button:focus-visible,a:focus-visible{outline:3px solid #ffda93}#board{min-height:0}#controls select{max-width:100%}@media(max-width:420px){main{padding:12px}.hero{padding:14px}.hero b{font-size:18px}#minus{flex-basis:55px}#plus{font-size:17px}.row button{padding:10px 4px}.hero small{font-size:13px}}
 </style>
 <main>
-<header><strong>Press<span>Count</span></strong><span id="tag">मैनुअल</span></header>
+<header><strong>Press<span>Count</span></strong><button id="lang" lang="en">English</button></header><div class="between"><span id="tag">मैनुअल</span><a href="https://github.com/americanboy20/PressCount#readme" target="_blank" rel="noopener">गाइड ↗</a></div>
 <section class="hero">
 <div class="between"><div><small>आज के पीस</small><div class="count" id="pieces">0</div></div><div><small>अनुमानित कमाई</small><b id="pay">₹0.00</b></div></div>
-<hr>
+<div class="between"><label for="goal">आज का लक्ष्य</label><input id="goal" type="number" min="1" max="99999999" value="1000"><small id="remain"></small></div><progress id="bar" max="1000" value="0"></progress><hr>
 <div class="between"><div><small>प्रति मिनट</small><b id="minute">0</b></div><div><small>प्रति घंटा</small><b id="hour">0</b></div><div><small>चालू समय</small><b id="clock">00:00:00</b></div></div>
 </section>
 <div class="row"><button id="minus" aria-label="एक पीस घटाएँ">−1</button><button class="go" id="plus">+1 पीस</button><button id="toggle">शुरू करें</button></div>
@@ -23,6 +24,8 @@
 <label>सिग्नल <select id="mode"><option value="motion">प्रेस की हलचल</option><option value="flash">लाइट की चमक</option></select></label>
 <p>वीडियो में उस जगह पर टैप करें जहाँ प्रेस नीचे आने पर बदलाव दिखता है या लाइट जलती है। हाथ और परछाईं से बचें।</p>
 <button id="calibrate">प्रेस ऊपर है • सेट करें</button>
+<div class="row"><button id="trial" disabled>20 प्रेस की जाँच</button><output id="trialCount" aria-live="polite"></output></div>
+<p>जाँच में हाथ से 20 प्रेस गिनें, फिर जाँच रोकें। ये पीस और समय हिसाब में नहीं जुड़ेंगे।</p>
 <p class="between"><label for="threshold">बदलाव की सीमा <output id="limit">30</output></label><span>अभी <output id="signal">–</output></span></p>
 <input type="range" id="threshold" min="5" max="180" value="30">
 <label>दो प्रेस के बीच कम से कम <input type="number" id="gap" min="50" max="10000" value="350"> ms</label>
@@ -37,7 +40,7 @@
 <details><summary>पिछले दिनों का हिसाब</summary><p id="log"></p></details>
 <p id="save">डेटा इसी ब्राउज़र में रहता है। वीडियो सेव या अपलोड नहीं होता।</p>
 </section>
-</main>
+<footer><a href="https://github.com/americanboy20/PressCount" target="_blank" rel="noopener">GitHub ↗</a> · <a href="https://github.com/americanboy20/PressCount/issues/new" target="_blank" rel="noopener">सुझाव या समस्या</a> · v1.1</footer></main>
 <script id="engine">
 class Cycle {
   constructor(){this.reset()}
@@ -74,16 +77,94 @@ function stats(day){
 <script>
 'use strict'
 const el=id=>document.getElementById(id), v=el('video'), cycle=new Cycle()
+const words={
+  "20 प्रेस की जाँच":"Test 20 presses",
+  "जाँच रोकें":"End test",
+  "जाँच में हाथ से 20 प्रेस गिनें, फिर जाँच रोकें। ये पीस और समय हिसाब में नहीं जुड़ेंगे।":"Count 20 presses by hand, then end the test. Test pieces and time stay out of your totals.",
+  "PressCount • पीस काउंटर": "PressCount • Piece counter",
+  "मैनुअल": "Manual",
+  "आज के पीस": "Pieces today",
+  "अनुमानित कमाई": "Estimated earnings",
+  "प्रति मिनट": "Per minute",
+  "प्रति घंटा": "Per hour",
+  "चालू समय": "Active time",
+  "एक पीस घटाएँ": "Subtract one piece",
+  "+1 पीस": "+1 piece",
+  "शुरू करें": "Start",
+  "पहला पीस जोड़ने पर टाइमर शुरू होगा। ब्रेक में टाइमर रोक दें।": "Adding a piece starts the timer. Pause during breaks.",
+  "कैमरे से गिनें": "Camera counting",
+  "कैमरा खोलें": "Open camera",
+  "फोन स्थिर रखें। मशीन के चलते हिस्सों से सुरक्षित दूरी बनाए रखें।": "Keep the phone steady and clear of moving machinery.",
+  "सिग्नल ": "Signal ",
+  "प्रेस की हलचल": "Press motion",
+  "लाइट की चमक": "Light flash",
+  "वीडियो में उस जगह पर टैप करें जहाँ प्रेस नीचे आने पर बदलाव दिखता है या लाइट जलती है। हाथ और परछाईं से बचें।": "Tap a spot that changes when the press comes down or the light flashes. Avoid hands and shadows.",
+  "प्रेस ऊपर है • सेट करें": "Set resting position",
+  "बदलाव की सीमा ": "Threshold ",
+  "अभी ": "Now ",
+  "दो प्रेस के बीच कम से कम ": "Minimum gap between presses ",
+  "पहले 20 प्रेस हाथ से गिनकर मिलाएँ। सीमा सामान्य हलचल से ऊपर और प्रेस के सिग्नल से नीचे रखें। सेट करने के बाद टाइमर शुरू करें।": "Compare the first 20 presses against a hand tally. Set the threshold above background motion and below the press signal. Start the timer after calibration.",
+  "हिसाब": "Earnings & records",
+  "हर 1,000 पीस के रुपये ": "Rupees per 1,000 pieces ",
+  "आज के सभी पीस पर यही दर लगेगी। औसत सिर्फ चालू समय का है।": "The rate applies to all pieces today. Averages use active time only.",
+  "CSV डाउनलोड": "Export CSV",
+  "आज रीसेट करें": "Reset today",
+  "पिछले दिनों का हिसाब": "Previous days",
+  "डेटा इसी ब्राउज़र में रहता है। वीडियो सेव या अपलोड नहीं होता।": "Records stay in this browser. Video is never saved or uploaded.",
+  "इस ब्राउज़र में सेव नहीं हो रहा। बंद करने से पहले CSV डाउनलोड करें।": "Storage unavailable. Export CSV before closing.",
+  " पीस • ₹": " pieces • ₹",
+  "अभी कोई पुराना रिकॉर्ड नहीं है।": "No earlier records yet.",
+  "रोकें": "Pause",
+  "कैमरा": "Camera",
+  " • चालू": " • Running",
+  " • रुका": " • Paused",
+  "आज की गिनती और टाइमर मिटाएँ?": "Clear today’s count and timer?",
+  "निशान चुनें और मशीन ऊपर होने पर सेट करें।": "Choose a spot and set the reference with the press up.",
+  "कैमरा तैयार होने दें।": "Wait for the camera to be ready.",
+  "सेट हो गया। शुरू करें दबाएँ। लाइट मोड में एक चक्र में कई बार चमकने पर गिनती जाँचें।": "Ready. Tap Start. Multiple flashes per cycle may cause extra counts.",
+  "प्रेस गिना गया • ": "Press counted • ",
+  "कैमरा बंद है।": "Camera off.",
+  "कैमरा बंद करें": "Close camera",
+  "कैमरा नहीं खुला। HTTPS या localhost पर कैमरे की अनुमति दें। मैनुअल मोड भी उपलब्ध है।": "Camera unavailable. Allow access on HTTPS or localhost. You can still count manually.",
+  "आज का लक्ष्य": "Daily goal",
+  "सुझाव या समस्या": "Feedback or issues",
+  "Guide ↗": "Guide ↗",
+  "गाइड ↗": "Guide ↗"
+}
+let english=false
+try{english=localStorage.getItem('pc.lang')==='en'}catch{}
+function tr(text){return english ? words[text]||text : text}
+function language(){
+  document.documentElement.lang=english?'en':'hi'
+  el('lang').textContent=english?'हिन्दी':'English'
+  el('lang').lang=english?'hi':'en'
+  el('minus').ariaLabel=tr('एक पीस घटाएँ')
+  const walker=document.createTreeWalker(document.documentElement,4)
+  const reverse=Object.fromEntries(Object.entries(words).map(([hi,en])=>[en,hi]))
+  while(walker.nextNode()){
+    const n=walker.currentNode
+    if(['SCRIPT','STYLE'].includes(n.parentElement.tagName))continue
+    const map=english?words:reverse
+    if(Object.hasOwn(map,n.nodeValue))n.nodeValue=map[n.nodeValue]
+  }
+  historyList();draw()
+  if(el('msg').dataset.counted)message(tr('प्रेस गिना गया • ')+el('msg').dataset.counted,true)
+}
+el('lang').onclick=()=>{
+  english=!english
+  try{localStorage.setItem('pc.lang',english?'en':'hi')}catch{}
+  language()
+}
 const key='presscount.v1', today=()=>new Date().toLocaleDateString('sv-SE')
 let days={}, date=today(), running=false, start=0, lastSave=0
 let stream=null, base=null, x=.5,y=.5, frameId, lastVideo=-1
-function unavailable(){el('save').textContent='इस ब्राउज़र में सेव नहीं हो रहा। बंद करने से पहले CSV डाउनलोड करें।'}
+function unavailable(){el('save').textContent=tr('इस ब्राउज़र में सेव नहीं हो रहा। बंद करने से पहले CSV डाउनलोड करें।')}
 try{days=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{unavailable()}
 function save(){try{localStorage.setItem(key,JSON.stringify(days))}catch{unavailable()}}
 const fresh=rate=>({count:0,ms:0,rate})
 let day=days[date]??=fresh(100)
 function historyList(){
-  el('log').textContent=Object.keys(days).filter(d=>d!==date).sort().reverse().map(d=>d+' • '+days[d].count+' पीस • ₹'+stats(days[d])[0].toFixed(2)).join('\n')||'अभी कोई पुराना रिकॉर्ड नहीं है।'
+  el('log').textContent=Object.keys(days).filter(d=>d!==date).sort().reverse().map(d=>d+' • '+days[d].count+tr(' पीस • ₹')+stats(days[d])[0].toFixed(2)).join('\n')||tr('अभी कोई पुराना रिकॉर्ड नहीं है।')
 }
 function tick(){
   const now=performance.now(), d=today()
@@ -93,14 +174,32 @@ function tick(){
     const after=d===date?0:Math.min(dt,Math.max(0,Date.now()-midnight))
     day.ms+=dt-after
     start=now
-    if(d!==date){day=days[d]??=fresh(day.rate);day.ms+=after}
+    if(d!==date){day=days[d]??={...fresh(day.rate),goal:day.goal};day.ms+=after}
   }
   if(d!==date){
-    date=d;day=days[d]??=fresh(day.rate);el('rate').value=day.rate;historyList();save()
+    date=d;day=days[d]??={...fresh(day.rate),goal:day.goal};el('rate').value=day.rate;historyList();save()
   }
   if(running&&now-lastSave>2000){save();lastSave=now}
 }
+let trial=false, trialCount=null
+function renderTrial(){
+  el('trial').disabled=!base
+  el('trial').textContent=tr(trial?'जाँच रोकें':'20 प्रेस की जाँच')
+  el('trialCount').textContent=trialCount===null?'':trialCount+' / 20'
+  for(const id of ['plus','minus','toggle','clear','threshold','gap'])el(id).disabled=trial
+  el('minus').disabled=trial||!day.count
+  if(trial)el('tag').textContent=english?'Test in progress':'जाँच चालू'
+}
+el('trial').onclick=()=>{
+  if(!base)return
+  if(!trial){run(false);trialCount=0}
+  trial=!trial;cycle.reset();draw()
+}
 function draw(){
+  const goal=day.goal||1000
+  el('bar').max=goal
+  el('bar').value=Math.min(goal,day.count)
+  el('remain').textContent=day.count>=goal?(english?'Goal reached!':'लक्ष्य पूरा!'):(goal-day.count)+(english?' left':' बाकी')
   const [pay,min,hour]=stats(day), t=Math.floor(day.ms/1000)
   el('pieces').textContent=day.count.toLocaleString('en-IN')
   el('pay').textContent='₹'+pay.toFixed(2)
@@ -108,14 +207,21 @@ function draw(){
   el('hour').textContent=Math.round(hour)
   el('clock').textContent=[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':')
   el('minus').disabled=!day.count
-  el('toggle').textContent=running?'रोकें':'शुरू करें'
-  el('tag').textContent=(stream&&base?'कैमरा':'मैनुअल')+(running?' • चालू':' • रुका')
+  el('toggle').textContent=running?tr('रोकें'):tr('शुरू करें')
+  el('tag').textContent=(stream&&base?tr('कैमरा'):tr('मैनुअल'))+(running?tr(' • चालू'):tr(' • रुका'))
+  renderTrial()
 }
-function run(on){tick();running=on;start=performance.now();cycle.reset();save();draw()}
+function run(on){trial=false;trialCount=null;tick();running=on;start=performance.now();cycle.reset();save();draw()}
 function change(n){
   tick()
   if(n>0&&!running)run(true)
   day.count=Math.max(0,day.count+n);save();draw()
+}
+el('goal').value=day.goal||1000
+el('goal').onchange=e=>{
+  const val=e.target.valueAsNumber
+  if(Number.isInteger(val)&&val>0&&val<=99999999){day.goal=val;save();draw()}
+  e.target.value=day.goal||1000
 }
 el('plus').onclick=()=>change(1)
 el('minus').onclick=()=>change(-1)
@@ -126,7 +232,7 @@ el('rate').onchange=e=>{
   if(Number.isFinite(rate)&&rate>=0){day.rate=rate;save();draw()}else e.target.value=day.rate
 }
 el('clear').onclick=()=>{
-  if(confirm('आज की गिनती और टाइमर मिटाएँ?')){run(false);day=days[date]=fresh(day.rate);save();draw()}
+  if(confirm(tr('आज की गिनती और टाइमर मिटाएँ?'))){run(false);day=days[date]={...fresh(day.rate),goal:day.goal};save();draw()}
 }
 el('export').onclick=()=>{
   tick()
@@ -148,11 +254,11 @@ function read(){
   for(let i=0;i<576;i++)gray[i]=(pixels[i*4]+2*pixels[i*4+1]+pixels[i*4+2])/4
   return gray
 }
-function message(s){el('msg').textContent=s}
+function message(s,counted=false){if(!counted)delete el('msg').dataset.counted;el('msg').textContent=s}
 function target(){
   run(false);base=null;draw()
   Object.assign(el('roi').style,{left:(x-.08)*100+'%',top:(y-.08)*100+'%',width:'16%',height:'16%'})
-  el('signal').textContent='–';message('निशान चुनें और मशीन ऊपर होने पर सेट करें।')
+  el('signal').textContent='–';message(tr('निशान चुनें और मशीन ऊपर होने पर सेट करें।'))
 }
 v.onclick=e=>{
   const r=v.getBoundingClientRect(),clamp=n=>Math.max(.08,Math.min(.92,n))
@@ -162,8 +268,8 @@ el('mode').onchange=target
 el('threshold').oninput=e=>{el('limit').textContent=e.target.value;cycle.reset()}
 el('gap').onchange=e=>{if(!e.target.value||!e.target.validity.valid)e.target.value=350;cycle.reset()}
 el('calibrate').onclick=()=>{
-  if(v.readyState<2)return message('कैमरा तैयार होने दें।')
-  run(false);base=read();draw();message('सेट हो गया। शुरू करें दबाएँ। लाइट मोड में एक चक्र में कई बार चमकने पर गिनती जाँचें।')
+  if(v.readyState<2)return message(tr('कैमरा तैयार होने दें।'))
+  run(false);base=read();draw();message(tr('सेट हो गया। शुरू करें दबाएँ। लाइट मोड में एक चक्र में कई बार चमकने पर गिनती जाँचें।'))
 }
 function watch(){
   if(!stream)return
@@ -171,8 +277,9 @@ function watch(){
     lastVideo=v.currentTime
     const flash=el('mode').value==='flash',value=score(base,read(),flash)
     el('signal').textContent=Math.round(value)
-    if(running&&cycle.sample(value,performance.now(),+el('threshold').value,+el('gap').value||350,flash?1:2)){
-      change(1);message('प्रेस गिना गया • '+new Date().toLocaleTimeString('hi-IN'))
+    if((running||trial)&&cycle.sample(value,performance.now(),+el('threshold').value,+el('gap').value||350,flash?1:2)){
+      if(trial){trialCount++;renderTrial()}else change(1)
+      el('msg').dataset.counted=new Date().toLocaleTimeString('en-GB');message(tr('प्रेस गिना गया • ')+el('msg').dataset.counted,true)
     }
   }
   frameId=v.requestVideoFrameCallback?v.requestVideoFrameCallback(watch):requestAnimationFrame(watch)
@@ -181,8 +288,8 @@ function stop(){
   run(false);if(v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(frameId);else cancelAnimationFrame(frameId)
   if(stream)stream.getTracks().forEach(t=>t.stop())
   stream=null;v.srcObject=null;base=null
-  el('controls').hidden=el('board').hidden=true;el('camera').textContent='कैमरा खोलें'
-  message('कैमरा बंद है।');draw()
+  el('controls').hidden=el('board').hidden=true;el('camera').textContent=tr('कैमरा खोलें')
+  message(tr('कैमरा बंद है।'));draw()
 }
 el('camera').onclick=async()=>{
   if(stream)return stop()
@@ -192,14 +299,14 @@ el('camera').onclick=async()=>{
     if(document.hidden)return stop()
     stream.getVideoTracks()[0].onended=stop
     v.srcObject=stream;await v.play()
-    el('controls').hidden=el('board').hidden=false;el('camera').textContent='कैमरा बंद करें'
+    el('controls').hidden=el('board').hidden=false;el('camera').textContent=tr('कैमरा बंद करें')
     target();watch()
-  }catch{stop();message('कैमरा नहीं खुला। HTTPS या localhost पर कैमरे की अनुमति दें। मैनुअल मोड भी उपलब्ध है।')}
+  }catch{stop();message(tr('कैमरा नहीं खुला। HTTPS या localhost पर कैमरे की अनुमति दें। मैनुअल मोड भी उपलब्ध है।'))}
   finally{el('camera').disabled=false}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 window.addEventListener('pagehide',stop)
 setInterval(()=>{tick();draw()},500)
-historyList();draw()
+language()
 </script>
 </html>
